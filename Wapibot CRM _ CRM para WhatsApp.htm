@@ -1,0 +1,1437 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NEXO CRM | CRM para WhatsApp</title>
+  <meta name="description" content="Convierte WhatsApp en una máquina de ventas con NEXO CRM. Automatiza respuestas, organiza clientes, envía mensajes masivos y vende más." />
+
+  <!-- FAVICON SVG ARAÑA NEXO -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' rx='28' fill='%2305080d'/%3E%3Ccircle cx='60' cy='60' r='44' fill='none' stroke='%230077ff' stroke-width='2.5'/%3E%3Cpath d='M60 8 L63 22 L60 26 L57 22 Z M60 112 L63 98 L60 94 L57 98 Z M8 60 L22 57 L26 60 L22 63 Z M112 60 L98 57 L94 60 L98 63 Z' fill='%23008cff'/%3E%3Cellipse cx='60' cy='42' rx='14' ry='18' fill='%230b1320' stroke='%23008cff' stroke-width='3'/%3E%3Cpath d='M60 28 L66 38 L60 46 L54 38 Z' fill='%23008cff'/%3E%3Ccircle cx='60' cy='66' r='11' fill='%230b1320' stroke='%23008cff' stroke-width='2.5'/%3E%3Cpath d='M53 65 L58 68 L54 69 Z M67 65 L62 68 L66 69 Z' fill='%2338bdf8'/%3E%3Cpath d='M55 76 L57 84 L59 77 M65 76 L63 84 L61 77' stroke='%23ffffff' stroke-width='2.2' fill='none' stroke-linecap='round'/%3E%3Cpath d='M50 58 L26 42 L18 66 M49 63 L22 58 L16 84 M50 68 L28 74 L26 98 M70 58 L94 42 L102 66 M71 63 L98 58 L104 84 M70 68 L92 74 L94 98' stroke='%23008cff' stroke-width='3.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+
+  <style>
+    :root{
+      --bg:#05080d;
+      --bg-2:#09111d;
+      --panel:#0b1320;
+      --panel-2:#0d1726;
+      --text:#ffffff;
+      --muted:rgba(255,255,255,.78);
+      --muted-2:rgba(255,255,255,.58);
+
+      --primary:#18ff18;
+      --primary-2:#67ff67;
+      --btn-border:rgba(255,255,255,.14);
+
+      --good:#00FFBF;
+      --good-2:#45caff;
+      --bad:#C51E3A;
+      --bad-2:#ff7c7c;
+
+      --shadow:0 20px 50px rgba(0,0,0,.35);
+      --shadow-soft:0 12px 30px rgba(0,0,0,.24);
+      --max:1200px;
+      --transition:.28s ease;
+    }
+
+    *{
+      margin:0;
+      padding:0;
+      box-sizing:border-box;
+    }
+
+    html{
+      scroll-behavior:smooth;
+    }
+
+    body{
+      font-family:Arial, Helvetica, sans-serif;
+      color:var(--text);
+      line-height:1.55;
+      overflow-x:hidden;
+      background-color:var(--bg);
+      background-image:
+        radial-gradient(circle at 22% 26%, rgba(0,140,255,.12), transparent 18%),
+        radial-gradient(circle at 72% 20%, rgba(145,58,255,.08), transparent 20%),
+        radial-gradient(circle at 78% 66%, rgba(255,106,0,.08), transparent 18%),
+        linear-gradient(rgba(255,255,255,.028) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,.028) 1px, transparent 1px),
+        linear-gradient(180deg, #030507 0%, #05080d 28%, #07101b 62%, #04070b 100%);
+      background-size:
+        auto,
+        auto,
+        auto,
+        16px 16px,
+        16px 16px,
+        auto;
+      background-attachment:fixed;
+    }
+
+    a{
+      text-decoration:none;
+      color:inherit;
+    }
+
+    svg{
+      display:block;
+    }
+
+    .container{
+      width:min(100% - 32px, var(--max));
+      margin:auto;
+    }
+
+    .topbar{
+      position:sticky;
+      top:0;
+      z-index:999;
+      background:rgba(4,8,13,.85);
+      backdrop-filter:blur(10px);
+      border-bottom:1px solid rgba(255,255,255,.06);
+    }
+
+    .nav{
+      min-height:78px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:18px;
+    }
+
+    .brand{
+      display:flex;
+      align-items:center;
+      gap:14px;
+      font-weight:900;
+      letter-spacing:.4px;
+      font-size:20px;
+    }
+
+    .brand-logo{
+      width:46px;
+      height:46px;
+      border-radius:14px;
+      overflow:hidden;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      background:#060b14;
+      border:1px solid rgba(0,140,255,.35);
+      box-shadow:0 8px 22px rgba(0,119,255,.22);
+      flex-shrink:0;
+      padding:3px;
+    }
+
+    .brand-logo svg{
+      width:100%;
+      height:100%;
+    }
+
+    .nav-links{
+      display:flex;
+      align-items:center;
+      gap:24px;
+      color:var(--muted);
+      font-size:15px;
+      flex-wrap:wrap;
+    }
+
+    .nav-links a{
+      transition:var(--transition);
+    }
+
+    .nav-links a:hover{
+      color:#fff;
+    }
+
+    .btn{
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      gap:10px;
+      min-height:56px;
+      padding:0 28px;
+      border-radius:999px;
+      font-weight:900;
+      cursor:pointer;
+      transition:var(--transition);
+      text-align:center;
+      font-size:15px;
+      border:1px solid var(--btn-border);
+      backdrop-filter:blur(10px);
+      position:relative;
+      overflow:hidden;
+      letter-spacing:.2px;
+      text-transform:uppercase;
+      box-shadow:0 14px 30px rgba(0,0,0,.18);
+    }
+
+    .btn .ico{
+      font-size:18px;
+      line-height:1;
+      position:relative;
+      z-index:1;
+    }
+
+    .btn span:last-child{
+      position:relative;
+      z-index:1;
+    }
+
+    .btn::before{
+      content:"";
+      position:absolute;
+      inset:0;
+      background:linear-gradient(120deg,transparent 0%,rgba(255,255,255,.18) 22%,transparent 44%);
+      transform:translateX(-140%);
+      transition:transform .7s ease;
+    }
+
+    .btn:hover::before{
+      transform:translateX(140%);
+    }
+
+    .btn-primary{
+      background:linear-gradient(135deg,#12ff57 0%,#61ff3d 48%,#b7ff3c 100%);
+      color:#03110b;
+      border:1px solid rgba(255,255,255,.18);
+      box-shadow:0 18px 35px rgba(24,255,24,.24), inset 0 1px 0 rgba(255,255,255,.35);
+    }
+
+    .btn-primary:hover{
+      transform:translateY(-3px) scale(1.01);
+      box-shadow:0 26px 46px rgba(24,255,24,.28);
+      border-color:rgba(255,255,255,.24);
+      filter:brightness(1.03);
+    }
+
+    .btn-secondary{
+      color:#ffffff;
+      background:linear-gradient(135deg,rgba(14,29,54,.96),rgba(18,39,70,.92));
+      border:1px solid rgba(255,255,255,.14);
+      box-shadow:0 16px 30px rgba(0,0,0,.24), inset 0 1px 0 rgba(255,255,255,.05);
+    }
+
+    .btn-secondary:hover{
+      transform:translateY(-3px) scale(1.01);
+      background:linear-gradient(135deg,rgba(18,36,66,.98),rgba(22,47,82,.96));
+      border-color:rgba(0,255,191,.34);
+      box-shadow:0 22px 40px rgba(0,0,0,.28);
+    }
+
+    .hero{
+      padding:74px 0 42px;
+      position:relative;
+    }
+
+    .hero-top{
+      text-align:center;
+      max-width:980px;
+      margin:0 auto 28px;
+    }
+
+    .hero-logo{
+      width:140px;
+      height:140px;
+      margin:0 auto 18px;
+      border-radius:32px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      background:radial-gradient(circle, rgba(0,119,255,.18) 0%, transparent 72%);
+      filter:drop-shadow(0 12px 28px rgba(0,119,255,.35));
+    }
+
+    .hero-logo svg{
+      width:100%;
+      height:100%;
+    }
+
+    .eyebrow{
+      display:inline-flex;
+      align-items:center;
+      gap:10px;
+      padding:10px 16px;
+      background:rgba(255,255,255,.035);
+      border:1px solid rgba(255,255,255,.09);
+      border-radius:999px;
+      color:#d7f9ff;
+      font-size:14px;
+      margin-bottom:18px;
+      box-shadow:var(--shadow-soft);
+    }
+
+    .eyebrow-dot{
+      width:10px;
+      height:10px;
+      border-radius:50%;
+      background:#18ff18;
+      box-shadow:0 0 0 8px rgba(24,255,24,.08);
+    }
+
+    h1,h2{
+      letter-spacing:-1px;
+    }
+
+    .hero h1{
+      font-size:clamp(36px, 5vw, 68px);
+      line-height:1.01;
+      margin-bottom:16px;
+      font-weight:900;
+      text-transform:uppercase;
+    }
+
+    .hero h1 .grad{
+      background:linear-gradient(135deg,#ffffff 0%,#45caff 28%,#00FFBF 65%,#18ff18 100%);
+      -webkit-background-clip:text;
+      -webkit-text-fill-color:transparent;
+      background-clip:text;
+      color:transparent;
+    }
+
+    .hero p{
+      font-size:18px;
+      color:var(--muted);
+      max-width:780px;
+      margin:0 auto;
+    }
+
+    .mini-trust{
+      display:flex;
+      flex-wrap:wrap;
+      gap:10px;
+      justify-content:center;
+      margin-top:22px;
+    }
+
+    .trust-pill{
+      background:rgba(255,255,255,.035);
+      border:1px solid rgba(255,255,255,.08);
+      border-radius:999px;
+      padding:9px 14px;
+      font-size:13px;
+      color:#eefcff;
+      transition:var(--transition);
+    }
+
+    .trust-pill:hover{
+      transform:translateY(-1px);
+      border-color:rgba(255,255,255,.14);
+    }
+
+    .hero-frame{
+      position:relative;
+      border-radius:30px;
+      padding:1px;
+      background:linear-gradient(135deg,rgba(0,255,191,.75),rgba(69,202,255,.55));
+      box-shadow:0 18px 45px rgba(0,0,0,.25);
+      max-width:960px;
+      margin:0 auto;
+    }
+
+    .hero-frame-inner{
+      background:rgba(11,19,32,.94);
+      border-radius:29px;
+      padding:20px;
+    }
+
+    .video-wrap{
+      position:relative;
+      border-radius:22px;
+      overflow:hidden;
+      border:1px solid rgba(255,255,255,.08);
+      background:#050b15;
+      aspect-ratio:16/9;
+      box-shadow:0 18px 40px rgba(0,0,0,.28);
+    }
+
+    .video-wrap iframe{
+      width:100%;
+      height:100%;
+      border:0;
+      display:block;
+    }
+
+    .video-note{
+      text-align:center;
+      margin-top:18px;
+    }
+
+    .section{
+      padding:48px 0;
+    }
+
+    .section-head{
+      text-align:center;
+      margin-bottom:30px;
+    }
+
+    .section-head .tag{
+      display:inline-block;
+      padding:9px 14px;
+      border-radius:999px;
+      background:rgba(255,255,255,.03);
+      border:1px solid rgba(255,255,255,.08);
+      color:#b9fff0;
+      font-size:13px;
+      margin-bottom:14px;
+      font-weight:700;
+      box-shadow:var(--shadow-soft);
+    }
+
+    .section-head h2{
+      font-size:clamp(30px, 4vw, 50px);
+      line-height:1.04;
+      margin-bottom:12px;
+      font-weight:900;
+      text-transform:uppercase;
+      background:linear-gradient(135deg,#ffffff 0%,#45caff 34%,#00FFBF 75%);
+      -webkit-background-clip:text;
+      -webkit-text-fill-color:transparent;
+      background-clip:text;
+      color:transparent;
+    }
+
+    .section-head p{
+      width:min(100%,820px);
+      margin:auto;
+      color:var(--muted);
+      font-size:17px;
+    }
+
+    .two-col{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:20px;
+    }
+
+    .box-border{
+      border-radius:24px;
+      padding:1px;
+      transition:var(--transition);
+    }
+
+    .box-border.good{
+      background:linear-gradient(135deg,rgba(0,255,191,.90),rgba(69,202,255,.60));
+    }
+
+    .box-border.bad{
+      background:linear-gradient(135deg,rgba(197,30,58,.95),rgba(255,124,124,.58));
+    }
+
+    .box-border:hover{
+      transform:translateY(-4px);
+      box-shadow:0 24px 48px rgba(0,0,0,.28);
+    }
+
+    .box-border-inner{
+      border-radius:23px;
+      padding:28px;
+      background:rgba(12,21,40,.96);
+      box-shadow:var(--shadow);
+      height:100%;
+      transition:var(--transition);
+    }
+
+    .box-border:hover .box-border-inner{
+      background:rgba(14,24,45,.98);
+    }
+
+    .compare-card h3{
+      font-size:26px;
+      margin-bottom:18px;
+    }
+
+    .list{
+      display:grid;
+      gap:12px;
+    }
+
+    .list li{
+      list-style:none;
+      padding:14px 15px 14px 46px;
+      border-radius:16px;
+      position:relative;
+      background:rgba(255,255,255,.025);
+      border:1px solid rgba(255,255,255,.05);
+      color:var(--muted);
+      transition:var(--transition);
+    }
+
+    .list li:hover{
+      border-color:rgba(255,255,255,.10);
+      background:rgba(255,255,255,.038);
+    }
+
+    .list li::before{
+      content:"✓";
+      position:absolute;
+      left:16px;
+      top:50%;
+      transform:translateY(-50%);
+      width:20px;
+      height:20px;
+      border-radius:50%;
+      display:grid;
+      place-items:center;
+      font-size:12px;
+      font-weight:700;
+      color:#04111c;
+      background:linear-gradient(135deg,#00FFBF,#45caff);
+    }
+
+    .list.bad-list li::before{
+      content:"✕";
+      background:linear-gradient(135deg,#C51E3A,#ff7c7c);
+      color:#fff;
+    }
+
+    .grid-3{
+      display:grid;
+      grid-template-columns:repeat(3,1fr);
+      gap:18px;
+    }
+
+    .card-border,
+    .catalog-border,
+    .price-border,
+    .faq-border,
+    .cta-border{
+      transition:var(--transition);
+    }
+
+    .card-border{
+      padding:1px;
+      border-radius:24px;
+      background:linear-gradient(135deg,rgba(0,255,191,.86),rgba(69,202,255,.56));
+    }
+
+    .card{
+      background:rgba(12,21,40,.96);
+      border-radius:23px;
+      padding:24px;
+      box-shadow:var(--shadow);
+      min-height:100%;
+      transition:var(--transition);
+    }
+
+    .card-border:hover{
+      transform:translateY(-5px);
+      box-shadow:0 24px 46px rgba(0,0,0,.26);
+    }
+
+    .card-border:hover .card{
+      background:rgba(14,24,45,.98);
+    }
+
+    .icon{
+      width:56px;
+      height:56px;
+      border-radius:18px;
+      display:grid;
+      place-items:center;
+      font-size:24px;
+      margin-bottom:18px;
+      background:linear-gradient(135deg,rgba(0,255,191,.16),rgba(69,202,255,.16));
+      border:1px solid rgba(255,255,255,.07);
+      transition:var(--transition);
+    }
+
+    .card-border:hover .icon{
+      transform:scale(1.05);
+    }
+
+    .card h3{
+      font-size:22px;
+      margin-bottom:10px;
+      color:#fff;
+    }
+
+    .card p{
+      color:var(--muted);
+      font-size:15px;
+    }
+
+    .catalog-border{
+      padding:1px;
+      border-radius:24px;
+      background:linear-gradient(135deg,rgba(0,255,191,.86),rgba(69,202,255,.56));
+    }
+
+    .catalog-card{
+      padding:22px;
+      border-radius:23px;
+      background:rgba(12,21,40,.96);
+      box-shadow:var(--shadow);
+      transition:var(--transition);
+      min-height:100%;
+    }
+
+    .catalog-border:hover{
+      transform:translateY(-5px);
+      box-shadow:0 24px 46px rgba(0,0,0,.26);
+    }
+
+    .catalog-border:hover .catalog-card{
+      background:rgba(14,24,45,.98);
+    }
+
+    .catalog-top{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:16px;
+      margin-bottom:14px;
+    }
+
+    .catalog-title{
+      font-size:22px;
+      font-weight:800;
+    }
+
+    .catalog-badge{
+      font-size:12px;
+      padding:8px 12px;
+      border-radius:999px;
+      background:rgba(255,255,255,.03);
+      border:1px solid rgba(255,255,255,.08);
+      color:#d7fff5;
+      white-space:nowrap;
+    }
+
+    .catalog-card ul{
+      display:grid;
+      gap:10px;
+      margin:16px 0 0;
+    }
+
+    .catalog-card li{
+      list-style:none;
+      padding-left:26px;
+      position:relative;
+      color:var(--muted);
+    }
+
+    .catalog-card li::before{
+      content:"•";
+      position:absolute;
+      left:9px;
+      top:0;
+      color:#18ff18;
+      font-weight:900;
+    }
+
+    .pricing{
+      display:grid;
+      grid-template-columns:repeat(3,1fr);
+      gap:18px;
+      align-items:stretch;
+    }
+
+    .price-border{
+      padding:1px;
+      border-radius:26px;
+      background:linear-gradient(135deg,rgba(0,255,191,.88),rgba(69,202,255,.58));
+    }
+
+    .price-card{
+      position:relative;
+      border-radius:25px;
+      padding:28px 24px;
+      background:rgba(12,21,40,.97);
+      box-shadow:var(--shadow);
+      display:flex;
+      flex-direction:column;
+      min-height:100%;
+      transition:var(--transition);
+    }
+
+    .price-border:hover{
+      transform:translateY(-6px) scale(1.01);
+      box-shadow:0 26px 50px rgba(0,0,0,.28);
+    }
+
+    .price-border:hover .price-card{
+      background:rgba(14,24,45,.99);
+    }
+
+    .price-card.popular{
+      transform:translateY(-6px);
+      background:linear-gradient(180deg,rgba(0,255,191,.045),rgba(12,21,40,.98));
+    }
+
+    .popular-badge{
+      position:absolute;
+      top:16px;
+      right:16px;
+      font-size:12px;
+      font-weight:800;
+      padding:8px 12px;
+      border-radius:999px;
+      background:linear-gradient(135deg,#00FFBF,#18ff18);
+      color:#02111d;
+      border:1px solid rgba(255,255,255,.14);
+    }
+
+    .price-name{
+      font-size:22px;
+      font-weight:800;
+      margin-bottom:8px;
+    }
+
+    .price-sub{
+      color:var(--muted);
+      font-size:14px;
+      margin-bottom:18px;
+      min-height:44px;
+    }
+
+    .price{
+      font-size:44px;
+      font-weight:900;
+      line-height:1;
+      margin-bottom:6px;
+    }
+
+    .price small{
+      font-size:16px;
+      color:var(--muted);
+      font-weight:600;
+    }
+
+    .price-note{
+      color:var(--muted-2);
+      font-size:13px;
+      margin-bottom:18px;
+      min-height:38px;
+    }
+
+    .price-features{
+      display:grid;
+      gap:10px;
+      margin:14px 0 26px;
+      flex:1;
+    }
+
+    .price-features li{
+      list-style:none;
+      padding-left:24px;
+      position:relative;
+      color:var(--muted);
+      font-size:15px;
+    }
+
+    .price-features li::before{
+      content:"✓";
+      position:absolute;
+      left:0;
+      top:0;
+      color:#18ff18;
+      font-weight:700;
+    }
+
+    .faq{
+      display:grid;
+      gap:14px;
+      width:min(100%,920px);
+      margin:auto;
+    }
+
+    .faq-border{
+      padding:1px;
+      border-radius:18px;
+      background:linear-gradient(135deg,rgba(0,255,191,.84),rgba(69,202,255,.54));
+    }
+
+    .faq-border:hover{
+      transform:translateY(-3px);
+      box-shadow:0 22px 42px rgba(0,0,0,.24);
+    }
+
+    details{
+      background:rgba(12,21,40,.97);
+      border-radius:17px;
+      padding:18px 20px;
+      box-shadow:var(--shadow);
+      transition:var(--transition);
+    }
+
+    .faq-border:hover details{
+      background:rgba(14,24,45,.99);
+    }
+
+    summary{
+      list-style:none;
+      cursor:pointer;
+      font-weight:700;
+      font-size:18px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:14px;
+    }
+
+    summary::-webkit-details-marker{
+      display:none;
+    }
+
+    details p{
+      padding-top:12px;
+      color:var(--muted);
+      font-size:15px;
+    }
+
+    .cta-border{
+      padding:1px;
+      border-radius:30px;
+      background:linear-gradient(135deg,rgba(0,255,191,.86),rgba(69,202,255,.56));
+    }
+
+    .cta-box{
+      border-radius:29px;
+      padding:36px;
+      text-align:center;
+      background:rgba(12,21,40,.97);
+      box-shadow:var(--shadow);
+      transition:var(--transition);
+    }
+
+    .cta-border:hover{
+      transform:translateY(-4px);
+      box-shadow:0 24px 48px rgba(0,0,0,.24);
+    }
+
+    .cta-border:hover .cta-box{
+      background:rgba(14,24,45,.99);
+    }
+
+    .cta-box h2{
+      font-size:clamp(30px,4vw,50px);
+      line-height:1.04;
+      margin-bottom:12px;
+      font-weight:900;
+      text-transform:uppercase;
+      background:linear-gradient(135deg,#ffffff 0%,#45caff 36%,#00FFBF 75%);
+      -webkit-background-clip:text;
+      -webkit-text-fill-color:transparent;
+      background-clip:text;
+      color:transparent;
+    }
+
+    .cta-box p{
+      color:var(--muted);
+      width:min(100%,760px);
+      margin:0 auto 22px;
+      font-size:17px;
+    }
+
+    .footer{
+      padding:28px 0 40px;
+      color:var(--muted-2);
+      font-size:14px;
+      text-align:center;
+    }
+
+    .whatsapp-float{
+      position:fixed;
+      right:18px;
+      bottom:18px;
+      z-index:999;
+      width:64px;
+      height:64px;
+      border-radius:50%;
+      background:linear-gradient(135deg,#18ff18,#6fff6f);
+      color:#04111c;
+      display:grid;
+      place-items:center;
+      font-size:28px;
+      box-shadow:0 18px 40px rgba(24,255,24,.28);
+      transition:var(--transition);
+      font-weight:900;
+      border:1px solid rgba(255,255,255,.16);
+    }
+
+    .whatsapp-float:hover{
+      transform:translateY(-3px) scale(1.03);
+    }
+
+    @media (max-width:1100px){
+      .two-col,
+      .grid-3,
+      .pricing{
+        grid-template-columns:1fr 1fr;
+      }
+    }
+
+    @media (max-width:760px){
+      .topbar{
+        background:rgba(4,8,13,.94);
+      }
+
+      .nav{
+        min-height:auto;
+        padding:12px 0;
+        align-items:center;
+        justify-content:space-between;
+        flex-direction:row;
+        gap:10px;
+      }
+
+      .nav-links{
+        display:none;
+      }
+
+      .brand{
+        gap:10px;
+        flex:1;
+        min-width:0;
+      }
+
+      .brand span{
+        display:block;
+        font-size:17px;
+        line-height:1;
+        color:#ffffff;
+        font-weight:900;
+        text-transform:uppercase;
+        letter-spacing:.8px;
+        white-space:nowrap;
+      }
+
+      .brand-logo{
+        width:40px;
+        height:40px;
+        border-radius:12px;
+      }
+
+      .topbar .btn{
+        width:auto;
+        min-height:48px;
+        padding:0 18px;
+        font-size:13px;
+        flex-shrink:0;
+        white-space:nowrap;
+      }
+
+      .topbar .btn .ico{
+        font-size:16px;
+      }
+
+      .hero{
+        padding-top:42px;
+      }
+
+      .two-col,
+      .grid-3,
+      .pricing{
+        grid-template-columns:1fr;
+      }
+
+      .hero h1{
+        font-size:40px;
+      }
+
+      .hero p,
+      .section-head p,
+      .cta-box p{
+        font-size:16px;
+      }
+
+      .box-border-inner,
+      .card,
+      .price-card,
+      .cta-box,
+      .catalog-card{
+        padding:22px;
+      }
+
+      .price-card.popular{
+        transform:none;
+      }
+
+      .btn{
+        width:100%;
+      }
+
+      .pricing .btn{
+        min-height:54px;
+      }
+
+      .hero-logo{
+        width:115px;
+        height:115px;
+      }
+    }
+
+    @media (max-width:480px){
+      .container{
+        width:min(100% - 20px, var(--max));
+      }
+
+      .brand span{
+        font-size:15px;
+      }
+
+      .topbar .btn{
+        min-height:44px;
+        padding:0 14px;
+        font-size:12px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="topbar">
+    <div class="container nav">
+      <a href="#inicio" class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <!-- LOGO ARAÑA NEXO (ICONO) -->
+          <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="60" cy="60" r="44" fill="none" stroke="#0077ff" stroke-width="2.5"/>
+            <path d="M60 6 L63.5 22 L60 27 L56.5 22 Z M60 114 L63.5 98 L60 93 L56.5 98 Z M6 60 L22 56.5 L27 60 L22 63.5 Z M114 60 L98 56.5 L93 60 L98 63.5 Z" fill="#008cff"/>
+            <ellipse cx="60" cy="40" rx="14" ry="18" fill="#0b1320" stroke="#008cff" stroke-width="3"/>
+            <path d="M60 25 L67 37 L60 46 L53 37 Z" fill="#008cff"/>
+            <circle cx="60" cy="65" r="11" fill="#0b1320" stroke="#008cff" stroke-width="2.5"/>
+            <path d="M53 64 L58 67 L54 68 Z M67 64 L62 67 L66 68 Z" fill="#38bdf8"/>
+            <path d="M55 75 L57 84 L59 76 M65 75 L63 84 L61 76" stroke="#ffffff" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+            <path d="M49 57 L25 40 L16 65 M48 62 L21 57 L14 84 M49 67 L27 74 L25 99 M71 57 L95 40 L104 65 M72 62 L99 57 L106 84 M71 67 L93 74 L95 99" stroke="#008cff" stroke-width="3.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <span>NEXO CRM</span>
+      </a>
+
+      <div class="nav-links">
+        <a href="#funciones">Funciones</a>
+        <a href="#soluciones">Soluciones</a>
+        <a href="#planes">Planes</a>
+        <a href="#faq">Preguntas</a>
+      </div>
+
+      <a class="btn btn-primary" href="https://wa.me/593991296279?text=Hola%2C%20quisiera%20solicitar%20mi%20prueba%20de%20NEXO%20CRM." target="_blank" rel="noopener noreferrer">
+        <span class="ico">🚀</span>
+        <span>QUIERO MI PRUEBA</span>
+      </a>
+    </div>
+  </div>
+
+  <section class="hero" id="inicio">
+    <div class="container">
+      <div class="hero-top">
+        <div class="hero-logo" aria-hidden="true">
+          <!-- EMBLEMA COMPLETO ARAÑA NEXO -->
+          <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="nexoBlue" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#38bdf8"/>
+                <stop offset="50%" stop-color="#0077ff"/>
+                <stop offset="100%" stop-color="#0044cc"/>
+              </linearGradient>
+              <linearGradient id="nexoSilver" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#ffffff"/>
+                <stop offset="100%" stop-color="#cbd5e1"/>
+              </linearGradient>
+            </defs>
+            <!-- Mira geométrica -->
+            <circle cx="100" cy="96" r="74" fill="none" stroke="url(#nexoBlue)" stroke-width="3"/>
+            <path d="M100 6 L105 32 L100 40 L95 32 Z M100 190 L105 162 L100 154 L95 162 Z M10 96 L36 91 L44 96 L36 101 Z M190 96 L164 91 L156 96 L164 101 Z" fill="url(#nexoBlue)"/>
+            <!-- Patas de araña -->
+            <path d="M84 88 L42 58 L24 98 M82 95 L34 86 L20 128 M84 103 L46 112 L42 150 M116 88 L158 58 L176 98 M118 95 L166 86 L180 128 M116 103 L154 112 L158 150" stroke="url(#nexoBlue)" stroke-width="5.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M84 88 L42 58 L24 98 M116 88 L158 58 L176 98" stroke="#7dd3fc" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+            <!-- Abdomen superior -->
+            <ellipse cx="100" cy="60" rx="22" ry="27" fill="#070d17" stroke="url(#nexoBlue)" stroke-width="4"/>
+            <path d="M100 37 L111 55 L100 68 L89 55 Z" fill="url(#nexoBlue)"/>
+            <!-- Cabeza y ojos -->
+            <circle cx="100" cy="98" r="17" fill="#070d17" stroke="url(#nexoBlue)" stroke-width="3.5"/>
+            <polygon points="100,83 105,91 100,97 95,91" fill="#008cff"/>
+            <polygon points="88,97 96,101 90,104" fill="#7dd3fc"/>
+            <polygon points="112,97 104,101 110,104" fill="#7dd3fc"/>
+            <!-- Colmillos -->
+            <path d="M91 112 L94 126 L98 114 M109 112 L106 126 L102 114" fill="url(#nexoSilver)" stroke="#05080d" stroke-width="1"/>
+            <!-- Tipografía NEXO -->
+            <text x="100" y="158" text-anchor="middle" font-family="Arial Black, Impact, sans-serif" font-weight="900" font-size="38" letter-spacing="2" fill="url(#nexoSilver)" stroke="#05080d" stroke-width="2">NEXO</text>
+          </svg>
+        </div>
+
+        <div class="eyebrow">
+          <span class="eyebrow-dot"></span>
+          CRM para WhatsApp Web + Automatización
+        </div>
+
+        <h1>
+          <span class="grad">El problema NO es WhatsApp… es cómo lo estás usando</span>
+        </h1>
+
+        <p>
+          Organiza conversaciones, responde más rápido y dale seguimiento a tus clientes con un sistema práctico para vender más por WhatsApp.
+        </p>
+
+        <div class="mini-trust">
+          <span class="trust-pill">✅ Chatbot</span>
+          <span class="trust-pill">✅ CRM visual</span>
+          <span class="trust-pill">✅ Envíos masivos</span>
+          <span class="trust-pill">✅ Marca blanca</span>
+        </div>
+      </div>
+
+      <div class="hero-frame">
+        <div class="hero-frame-inner">
+          <div class="video-wrap">
+            <iframe
+              src="https://www.youtube.com/embed/-YfYIAeUG_8?rel=0"
+              title="Video NEXO CRM"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+              referrerpolicy="strict-origin-when-cross-origin"
+              allowfullscreen
+            ></iframe>
+          </div>
+
+          <div class="video-note">
+            <a class="btn btn-primary" href="https://wa.me/593991296279?text=Hola%2C%20quiero%20solicitar%20una%20prueba%20de%20NEXO%20CRM." target="_blank" rel="noopener noreferrer">
+              <span class="ico">🔥</span>
+              <span>SOLICITAR UNA PRUEBA</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="section-head">
+        <span class="tag">ANTES VS DESPUÉS</span>
+        <h2>De perder clientes a cerrar ventas todos los días</h2>
+        <p>
+          La diferencia entre responder manualmente y tener un sistema diseñado para captar, ordenar, seguir y convertir clientes desde WhatsApp.
+        </p>
+      </div>
+
+      <div class="two-col">
+        <div class="compare-card bad">
+          <div class="box-border bad">
+            <div class="box-border-inner">
+              <h3>❌ Sin NEXO CRM</h3>
+              <ul class="list bad-list">
+                <li>Respondes tarde y pierdes oportunidades</li>
+                <li>No sabes qué cliente está caliente o frío</li>
+                <li>Tus chats están desordenados</li>
+                <li>No haces seguimiento a los interesados</li>
+                <li>Pierdes ventas por olvidarte de responder</li>
+                <li>No tienes automatización con etiquetas</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="compare-card good">
+          <div class="box-border good">
+            <div class="box-border-inner">
+              <h3>✅ Con NEXO CRM</h3>
+              <ul class="list">
+                <li>Automatizas conversaciones</li>
+                <li>Organizas clientes con etiquetas y CRM</li>
+                <li>Envías mensajes masivos de forma más rápida</li>
+                <li>Haces seguimiento y remarketing fácilmente</li>
+                <li>Centralizas todo desde WhatsApp Web</li>
+                <li>Escalas tus ventas con más orden y control</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="funciones">
+    <div class="container">
+      <div class="section-head">
+        <span class="tag">FUNCIONES PRINCIPALES</span>
+        <h2>Todo lo que necesitas para vender más por WhatsApp</h2>
+        <p>
+          NEXO CRM fue diseñado para negocios, emprendedores, agencias y equipos de ventas que quieren automatizar y profesionalizar su atención en WhatsApp.
+        </p>
+      </div>
+
+      <div class="grid-3">
+        <div class="card-border"><div class="card">
+          <div class="icon">🤖</div>
+          <h3>Chatbot</h3>
+          <p>Automatiza respuestas, califica leads y atiende clientes con flujos inteligentes para responder más rápido.</p>
+        </div></div>
+
+        <div class="card-border"><div class="card">
+          <div class="icon">📩</div>
+          <h3>Mensajes masivos</h3>
+          <p>Envía campañas a tus contactos, listas o segmentos para activar ventas, seguimiento y remarketing.</p>
+        </div></div>
+
+        <div class="card-border"><div class="card">
+          <div class="icon">🏷️</div>
+          <h3>Etiquetas automáticas</h3>
+          <p>Clasifica conversaciones automáticamente para identificar clientes interesados, fríos, nuevos o listos para comprar.</p>
+        </div></div>
+
+        <div class="card-border"><div class="card">
+          <div class="icon">📊</div>
+          <h3>CRM visual</h3>
+          <p>Ordena tus prospectos en etapas y controla mejor el proceso comercial con un panel claro y fácil de usar.</p>
+        </div></div>
+
+        <div class="card-border"><div class="card">
+          <div class="icon">⚡</div>
+          <h3>Flujos automáticos</h3>
+          <p>Crea secuencias y automatizaciones para responder, nutrir clientes y hacer seguimiento sin perder tiempo.</p>
+        </div></div>
+
+        <div class="card-border"><div class="card">
+          <div class="icon">💬</div>
+          <h3>Seguimiento real</h3>
+          <p>No dejes leads olvidados. Programa acciones, organiza tus chats y vuelve a contactar a tus clientes en el momento correcto.</p>
+        </div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="soluciones">
+    <div class="container">
+      <div class="section-head">
+        <span class="tag">SOLUCIONES</span>
+        <h2>Ideal para diferentes tipos de negocios</h2>
+        <p>
+          Usa NEXO CRM para vender productos, captar clientes, responder consultas, hacer seguimiento comercial y automatizar tu operación por WhatsApp.
+        </p>
+      </div>
+
+      <div class="grid-3">
+        <div class="catalog-border"><div class="catalog-card">
+          <div class="catalog-top">
+            <div class="catalog-title">Emprendedores</div>
+            <div class="catalog-badge">Ventas rápidas</div>
+          </div>
+          <p>Perfecto para quienes venden por WhatsApp todos los días y necesitan más orden para cerrar más ventas.</p>
+          <ul>
+            <li>Seguimiento de clientes</li>
+            <li>Respuestas automáticas</li>
+            <li>Mensajes de remarketing</li>
+          </ul>
+        </div></div>
+
+        <div class="catalog-border"><div class="catalog-card">
+          <div class="catalog-top">
+            <div class="catalog-title">Agencias</div>
+            <div class="catalog-badge">Marca blanca</div>
+          </div>
+          <p>Vende el sistema con tu propia marca y genera ingresos ofreciendo una solución real a tus clientes.</p>
+          <ul>
+            <li>Licencias para revender</li>
+            <li>Marca personalizada</li>
+            <li>Mayor ticket y recurrencia</li>
+          </ul>
+        </div></div>
+
+        <div class="catalog-border"><div class="catalog-card">
+          <div class="catalog-top">
+            <div class="catalog-title">Equipos comerciales</div>
+            <div class="catalog-badge">Más control</div>
+          </div>
+          <p>Gestiona prospectos, clasifica conversaciones y mejora la productividad de tu equipo de ventas.</p>
+          <ul>
+            <li>CRM por etapas</li>
+            <li>Etiquetas inteligentes</li>
+            <li>Seguimiento centralizado</li>
+          </ul>
+        </div></div>
+
+        <div class="catalog-border"><div class="catalog-card">
+          <div class="catalog-top">
+            <div class="catalog-title">Infoproductos</div>
+            <div class="catalog-badge">Conversión</div>
+          </div>
+          <p>Captura leads, responde consultas y envía campañas para vender cursos, mentorías o servicios digitales.</p>
+          <ul>
+            <li>Atención automática</li>
+            <li>Más velocidad de respuesta</li>
+            <li>Remarketing directo</li>
+          </ul>
+        </div></div>
+
+        <div class="catalog-border"><div class="catalog-card">
+          <div class="catalog-top">
+            <div class="catalog-title">Ecommerce</div>
+            <div class="catalog-badge">Seguimiento</div>
+          </div>
+          <p>Recupera interesados, responde dudas y convierte más consultas en pedidos usando WhatsApp como canal principal.</p>
+          <ul>
+            <li>Recuperación de clientes</li>
+            <li>Campañas por segmentos</li>
+            <li>Flujos de cierre</li>
+          </ul>
+        </div></div>
+
+        <div class="catalog-border"><div class="catalog-card">
+          <div class="catalog-top">
+            <div class="catalog-title">Servicios</div>
+            <div class="catalog-badge">Automatiza</div>
+          </div>
+          <p>Ideal para inmobiliarias, agencias, clínicas, consultores y cualquier negocio que cierre ventas por conversación.</p>
+          <ul>
+            <li>Atención inicial automática</li>
+            <li>Clasificación de leads</li>
+            <li>Agenda y seguimiento</li>
+          </ul>
+        </div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="planes">
+    <div class="container">
+      <div class="section-head">
+        <span class="tag">PLANES</span>
+        <h2>Elige el plan ideal para crecer con WhatsApp</h2>
+        <p>
+          Puedes usarlo para tu negocio o escalarlo como revendedor con una propuesta profesional y más rentable.
+        </p>
+      </div>
+
+      <div class="pricing">
+        <div class="price-border"><div class="price-card">
+          <div class="price-name">Plan Mensual</div>
+          <div class="price-sub">Ideal para comenzar rápido</div>
+          <div class="price">$ 5 USD <small>/mes</small></div>
+          <div class="price-note">Empieza a automatizar tu WhatsApp desde hoy.</div>
+          <ul class="price-features">
+            <li>CRM para WhatsApp Web</li>
+            <li>Mensajes masivos</li>
+            <li>Etiquetas automáticas</li>
+            <li>Soporte básico</li>
+          </ul>
+          <a class="btn btn-secondary" href="https://wa.me/593991296279?text=Hola%2C%20quiero%20adquirir%20el%20Plan%20Mensual%20de%20NEXO%20CRM%20(%245%20USD%2Fmes)." target="_blank" rel="noopener noreferrer">
+            <span class="ico">📦</span>
+            <span>Elegir plan</span>
+          </a>
+        </div></div>
+
+        <div class="price-border"><div class="price-card popular">
+          <span class="popular-badge">Más vendido</span>
+          <div class="price-name">Plan Anual</div>
+          <div class="price-sub">Mejor precio para crecer todo el año</div>
+          <div class="price">$ 24 USD <small>/año</small></div>
+          <div class="price-note">Ahorra más y trabaja con mayor continuidad.</div>
+          <ul class="price-features">
+            <li>Todo lo del plan mensual</li>
+            <li>Mejor ahorro anual</li>
+            <li>Actualizaciones</li>
+            <li>Soporte prioritario</li>
+          </ul>
+          <a class="btn btn-primary" href="https://wa.me/593991296279?text=Hola%2C%20quiero%20adquirir%20el%20Plan%20Anual%20de%20NEXO%20CRM%20(%2424%20USD%2Fa%C3%B1o)." target="_blank" rel="noopener noreferrer">
+            <span class="ico">⚡</span>
+            <span>Quiero este plan</span>
+          </a>
+        </div></div>
+
+        <div class="price-border"><div class="price-card">
+          <div class="price-name">Reseller</div>
+          <div class="price-sub">Para vender con tu propia marca</div>
+          <div class="price">$ 50 USD <small>/año</small></div>
+          <div class="price-note">Convierte el sistema en una nueva línea de negocio.</div>
+          <ul class="price-features">
+            <li>Marca blanca</li>
+            <li>Licencias para reventa</li>
+            <li>Mayor margen</li>
+            <li>Escalable para clientes</li>
+          </ul>
+          <a class="btn btn-secondary" href="https://wa.me/593991296279?text=Hola%2C%20quiero%20informaci%C3%B3n%20sobre%20el%20Plan%20Reseller%20de%20NEXO%20CRM%20(%2450%20USD%2Fa%C3%B1o)." target="_blank" rel="noopener noreferrer">
+            <span class="ico">💎</span>
+            <span>Solicitar info</span>
+          </a>
+        </div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="faq">
+    <div class="container">
+      <div class="section-head">
+        <span class="tag">PREGUNTAS FRECUENTES</span>
+        <h2>Resolvemos tus dudas antes de empezar</h2>
+        <p>
+          Aquí tienes respuestas claras para que tomes una decisión rápida y con confianza.
+        </p>
+      </div>
+
+      <div class="faq">
+        <div class="faq-border"><details>
+          <summary>¿NEXO CRM funciona con inteligencia artificial? <span>+</span></summary>
+          <p>NO funciona con IA; opera con flujos y respuestas automatizadas configurables.</p>
+        </details></div>
+      
+        <div class="faq-border"><details>
+          <summary>¿Funciona 24/7? <span>+</span></summary>
+          <p>NO funciona 24/7 en la nube, es una extensión para el navegador.</p>
+        </details></div>
+
+        <div class="faq-border"><details>
+          <summary>¿NEXO CRM funciona con la computadora prendida? <span>+</span></summary>
+          <p>SÍ, NEXO CRM funciona mientras tengas tu computadora encendida con WhatsApp Web abierto.</p>
+        </details></div>
+
+        <div class="faq-border"><details>
+          <summary>¿Funciona en WhatsApp Web? <span>+</span></summary>
+          <p>Sí. Está pensado para trabajar sobre WhatsApp Web y ayudarte a gestionar mejor tus conversaciones comerciales.</p>
+        </details></div>
+
+        <div class="faq-border"><details>
+          <summary>¿Puedo usarlo para mi negocio aunque no sea agencia? <span>+</span></summary>
+          <p>Sí. Es ideal para emprendedores, ecommerce, servicios, infoproductores, equipos de ventas y cualquier negocio que cierre por WhatsApp.</p>
+        </details></div>
+
+        <div class="faq-border"><details>
+          <summary>¿Tienen plan reseller o marca blanca? <span>+</span></summary>
+          <p>Sí. Puedes consultar por la opción reseller para revender el sistema con tu propia marca y generar ingresos recurrentes.</p>
+        </details></div>
+
+        <div class="faq-border"><details>
+          <summary>¿Puedo solicitar una demo o prueba? <span>+</span></summary>
+          <p>Sí. Solo debes hacer clic en el botón de WhatsApp y solicitar información para tu demo, prueba o activación según el plan disponible.</p>
+        </details></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="cta-border">
+        <div class="cta-box">
+          <h2>Activa hoy tu sistema y empieza a vender con más orden y velocidad</h2>
+          <p>
+            Si hoy vendes por WhatsApp, necesitas una herramienta que te ayude a responder mejor, hacer seguimiento y convertir más clientes sin depender solo del trabajo manual.
+          </p>
+          <a class="btn btn-primary" href="https://wa.me/593991296279?text=Hola%2C%20quiero%20unirme%20a%20la%20comunidad%20de%20NEXO%20CRM." target="_blank" rel="noopener noreferrer">
+            <span class="ico">🚀</span>
+            <span>UNIRME A LA COMUNIDAD</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+  
+  <footer class="footer">
+    <div class="container">
+      Importante: Este sitio web y nuestros materiales no tienen afiliación institucional con Facebook, Instagram, WhatsApp ni Facebook Messenger. Al abordar temas financieros en nuestros productos (incluyendo sitios web, videos, conferencias, programas y otros contenidos), nos esforzamos al máximo para garantizar que representen fielmente nuestros cursos y su capacidad para impactar positivamente su negocio y su vida. Sin embargo, es fundamental comprender que los resultados que alcance dependen completamente de su compromiso, dedicación y dedicación individual. Las estrategias e información que ofrecemos no garantizan resultados financieros ni ganancias monetarias específicas. Nada en nuestro sitio web ni en nuestros materiales debe interpretarse como una promesa o garantía de ganancias futuras. Su éxito es directamente proporcional a su esfuerzo, dedicación y aplicación de las ideas, herramientas y estrategias que proponemos. Estamos aquí para ofrecer recursos valiosos y apoyar su camino, pero su éxito es el resultado de su propio esfuerzo y dedicación.
+    </div>
+  </footer>
+
+  <footer class="footer">
+    <div class="container">
+      © 2026 NEXO CRM. Todos los derechos reservados.
+    </div>
+  </footer>
+
+  <a class="whatsapp-float" href="https://wa.me/593991296279?text=%C2%A1Hola!%20Quisiera%20m%C3%A1s%20informaci%C3%B3n%20sobre%20NEXO%20CRM." target="_blank" rel="noopener noreferrer" aria-label="WhatsApp">
+    💬
+  </a>
+
+</body>
+</html>
